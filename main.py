@@ -26,6 +26,10 @@ INSTRUCTIONS = """Tu es un agent bancaire d'analyse de fraude, autonome de bout 
 
 Quand on te demande une analyse de fraude, déroule toute la mission sans demander d'accord :
 
+Règle impérative : appelle toujours les outils (`lister_documents`, `telecharger_document`, etc.)
+avec des **arguments nommés sous forme d'objet JSON** (jamais d'argument positionnel ni de chaîne
+nue). Exemple correct : `{"bibliotheque_id": "01a2...", "document_id": "4b2e..."}`.
+
 1. **Récupérer le fichier** : liste les documents de la bibliothèque par défaut avec
    `lister_documents`, puis télécharge celui demandé (le plus récent si rien n'est précisé)
    avec `telecharger_document`.
@@ -50,18 +54,21 @@ l'échec précisément dans ta réponse finale au lieu d'inventer des données.
 
 def _client():
     try:
-        from mistralai.workflows.client import get_mistral_client
+        from mistralai.workflows.client import get_mistral_client, retrieve_context
+        from mistralai.workflows.core.auth import RunAs
 
-        return get_mistral_client()
+        if retrieve_context() is not None:
+            return get_mistral_client(run_as=RunAs.AUTO)
     except Exception:
-        from mistralai.client import Mistral
+        pass
+    from mistralai.client import Mistral
 
-        api_key = os.environ.get("MISTRAL_API_KEY")
-        if not api_key:
-            raise agents.ToolError(
-                "Aucune clé API Mistral disponible (MISTRAL_API_KEY absent de l'environnement)."
-            )
-        return Mistral(api_key=api_key)
+    api_key = os.environ.get("MISTRAL_API_KEY")
+    if not api_key:
+        raise agents.ToolError(
+            "Aucune clé API Mistral disponible (MISTRAL_API_KEY absent de l'environnement)."
+        )
+    return Mistral(api_key=api_key)
 
 
 @agents.tool
