@@ -28,7 +28,7 @@ Quand on te demande une analyse de fraude, déroule toute la mission sans demand
 
 Règle impérative : appelle toujours les outils (`lister_documents`, `telecharger_document`, etc.)
 avec des **arguments nommés sous forme d'objet JSON** (jamais d'argument positionnel ni de chaîne
-nue). Exemple correct : `{"bibliotheque_id": "01a2...", "document_id": "4b2e..."}`.
+nue). Exemple correct : `{{"bibliotheque_id": "01a2...", "document_id": "4b2e..."}}`.
 
 1. **Récupérer le fichier** : liste les documents de la bibliothèque par défaut avec
    `lister_documents`, puis télécharge celui demandé (le plus récent si rien n'est précisé)
