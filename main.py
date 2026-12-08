@@ -85,6 +85,7 @@ def lister_documents(bibliotheque_id: str = BIBLIOTHEQUE_ID) -> list[dict[str, s
     )
     return [
         {
+            "bibliotheque_id": bibliotheque_id,
             "id": document.id,
             "nom": document.name,
             "extension": document.extension or "",
@@ -96,15 +97,19 @@ def lister_documents(bibliotheque_id: str = BIBLIOTHEQUE_ID) -> list[dict[str, s
 
 
 @agents.tool
-def telecharger_document(bibliotheque_id: str, document_id: str) -> dict[str, str]:
+def telecharger_document(
+    document_id: str, bibliotheque_id: str = BIBLIOTHEQUE_ID
+) -> dict[str, str]:
     """Télécharge un document d'une bibliothèque Mistral.
 
+    bibliotheque_id est optionnel : en cas de doute, ne pas le renseigner
+    (la bibliothèque par défaut est utilisée automatiquement).
     Renvoie le contenu brut du fichier encodé en base64 et sa taille en octets.
     Le modèle doit décoder ce base64 en fichier binaire dans le sandbox avant analyse.
     """
     client = _client()
     url = client.beta.libraries.documents.get_signed_url(
-        library_id=bibliotheque_id, document_id=document_id
+        library_id=bibliotheque_id or BIBLIOTHEQUE_ID, document_id=document_id
     )
     reponse = httpx.get(url)
     reponse.raise_for_status()
