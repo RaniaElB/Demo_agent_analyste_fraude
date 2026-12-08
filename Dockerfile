@@ -16,4 +16,4 @@ RUN uv sync --no-dev \
 
 USER agent
 
-CMD ["agents", "run-worker"]
+CMD ["/app/.venv/bin/agents", "run-worker"]
